@@ -1,24 +1,66 @@
-# 🏘️ VILLAGE VALLEY - Prototype v0.1
+# 🏘️ VILLAGE VALLEY - v0.2
 
 Ein charmantes Aufbau-Strategiespiel mit minimalistischer 3D-Ästhetik!
 
 ## 📋 Übersicht
 
-Village Valley ist ein entspannendes Aufbauspiel, in dem du deine eigene Siedlung von einer kleinen Ansiedlung zu einer florierenden Stadt ausbaust. Verwalte Ressourcen, baue Produktionsketten auf und halte deine Bewohner glücklich!
+Village Valley ist ein entspannendes Aufbauspiel, in dem du deine eigene Siedlung von einer kleinen Ansiedlung zu einer florierenden Stadt ausbaust. Verwalte Ressourcen, baue komplexe Produktionsketten auf, halte deine Bewohner glücklich und beobachte wie deine Siedlung wächst!
 
-### ✨ Features (v0.1 - Prototype)
+### ✨ Features (v0.2)
 
-- **Grid-basiertes Bauen**: Platziere Gebäude strategisch auf einem Grid
-- **Ressourcen-Management**: Sammle und verwalte Holz, Stein, Münzen und mehr
-- **Produktionsketten**: Erste einfache Warenkette (Holz → Bretter)
-- **5 Gebäudetypen**:
-  - 🪓 **Holzfäller**: Produziert Holz
-  - 🏭 **Sägewerk**: Verarbeitet Holz zu Brettern
-  - 🏠 **Hütte**: Wohnraum für Bewohner
-  - 🏛️ **Lagerhaus**: Lagert Ressourcen
-  - 💧 **Brunnen**: Versorgt mit Wasser
-- **Isometrische 3D-Kamera**: Putzig-minimalistische Low-Poly-Optik
-- **Echtzeit-UI**: Ressourcenanzeige, Baumenü und Spielsteuerung
+#### 🏗️ Erweiterte Gebäude-System
+- **27+ Gebäudetypen** in 8 Kategorien:
+  - 🏠 **Wohnen**: Hütte, Holzhaus, Steinhaus
+  - 🌾 **Nahrung**: Bauernhof, Mühle, Bäckerei, Fischhütte, Räucherei, Jäger, Metzger
+  - ⛏️ **Rohstoffe**: Holzfäller, Steinbruch, Mine, Schmelze, Sägewerk
+  - 🛠️ **Handwerk**: Werkzeugmacher, Schmied
+  - 🧵 **Textilien**: Schaffarm, Weberei, Schneiderei
+  - 🍺 **Luxus**: Brauerei
+  - 🏛️ **Öffentlich**: Marktplatz, Taverne, Springbrunnen, Lagerhaus, Brunnen
+  - ⚔️ **Militär**: Kaserne, Wachturm
+
+#### ⛓️ Komplexe Produktionsketten
+- **Nahrung**: Weizen → Mehl → Brot
+- **Nahrung**: Fisch → Geräucherter Fisch
+- **Nahrung**: Fleisch → Würste
+- **Textilien**: Wolle → Stoff → Kleidung
+- **Rohstoffe**: Eisenerz → Eisenbarren → Werkzeuge/Waffen
+- **Luxus**: Weizen + Wasser → Bier
+
+#### 👥 Bewohner-System mit Bedürfnissen
+- **3 Bevölkerungsstufen**:
+  - **Siedler** (Starter): Brauchen Wasser & Brot
+  - **Bürger** (ab 60% Glück): Brauchen zusätzlich Fisch & Kleidung
+  - **Patrizier** (ab 80% Glück): Luxusbedürfnisse wie Würste, geräucherten Fisch & Bier
+
+- **Dynamisches Zufriedenheitssystem**:
+  - Bedürfnisse erfüllen = +Glück
+  - Bedürfnisse fehlen = -Glück
+  - Öffentliche Gebäude geben Boni
+  - Unglückliche Bewohner wandern aus!
+
+#### 💾 Speichern & Laden
+- **F5**: Manuelles Speichern
+- **F9**: Laden
+- **Autosave** alle 5 Minuten
+- Speichert kompletten Spielzustand (Gebäude, Ressourcen, Bevölkerung)
+
+#### 🎓 Interaktives Tutorial
+- 6 Tutorial-Schritte für neue Spieler
+- Führt durch Grundmechaniken
+- Überspringbar mit **T**-Taste
+
+#### 🎨 Verbessertes UI
+- **Kategorien im Baumenü** (Nahrung, Rohstoffe, Handwerk, etc.)
+- **Zufriedenheits-Anzeige** mit Farbcodierung (Grün/Gelb/Rot)
+- **Tutorial-Panel** mit Fortschrittsanzeige
+- **Speichern/Laden-Menü**
+- Bessere Ressourcen-Übersicht mit Icons (💰🌲🪨🍞💧👥)
+
+#### 🔊 Sound-System
+- Sound-Manager mit Event-basierter Architektur
+- Unterstützung für Musik und Sound-Effekte
+- (Sounds selbst müssen noch hinzugefügt werden)
 
 ## 🎮 Steuerung
 
@@ -30,9 +72,12 @@ Village Valley ist ein entspannendes Aufbauspiel, in dem du deine eigene Siedlun
 ### Spielsteuerung
 - **B**: Baumenü öffnen/schließen
 - **Linke Maustaste**: Gebäude platzieren
-- **ESC**: Baumodus abbrechen
+- **ESC**: Baumodus/Menüs abbrechen
 - **SPACE**: Pause/Fortsetzen
 - **1/2/3**: Spielgeschwindigkeit (1x, 2x, 3x)
+- **F5**: Spiel speichern
+- **F9**: Spiel laden
+- **T**: Tutorial überspringen
 
 ## 🚀 Installation
 
@@ -42,11 +87,7 @@ Village Valley ist ein entspannendes Aufbauspiel, in dem du deine eigene Siedlun
 
 ### Schritt 1: Repository klonen oder herunterladen
 ```bash
-# Falls du git verwendest:
-git clone <repository-url>
 cd village-valley
-
-# Oder einfach den Ordner entpacken und hineinnavigieren
 ```
 
 ### Schritt 2: Dependencies installieren
@@ -54,7 +95,7 @@ cd village-valley
 pip install -r requirements.txt
 ```
 
-Falls du Probleme mit der Installation hast, installiere die Pakete einzeln:
+Falls Probleme auftreten:
 ```bash
 pip install ursina
 ```
@@ -69,117 +110,213 @@ Oder unter Linux/Mac:
 python3 main.py
 ```
 
-## 🏗️ Gebäude-Guide
+## 🏗️ Spielanleitung
 
-### Kosten-Übersicht
+### Erste Schritte
 
-| Gebäude | Kosten | Funktion |
-|---------|--------|----------|
-| Holzfäller | 10 Münzen | Produziert Holz (1 pro 3 Sek) |
-| Sägewerk | 20 Münzen, 5 Holz | Verarbeitet Holz zu Brettern |
-| Hütte | 15 Münzen, 8 Holz | +2 Bevölkerung |
-| Lagerhaus | 30 Münzen, 10 Holz | Lagert 100 Ressourcen |
-| Brunnen | 25 Münzen, 5 Stein | Produziert Wasser |
+1. **Starte das Tutorial**: Beim ersten Start führt dich ein Tutorial durch die Grundlagen
 
-### Tipps für den Einstieg
+2. **Baue Wohnhäuser**: Drücke **B**, wähle "Wohnen" → "Hütte"
+   - Jede Hütte bringt +2 Bewohner
+   - Bewohner generieren Steuereinnahmen
 
-1. **Baue zuerst Holzfäller**: Holz ist die wichtigste Grundressource
-2. **Dann ein Sägewerk**: Bretter werden für fortgeschrittene Gebäude benötigt
-3. **Baue Hütten**: Mehr Bewohner = mehr Arbeiter = mehr Produktion
-4. **Platziere strategisch**: Halte Produktionsgebäude nah zusammen
-5. **Beobachte die Ressourcen**: Die Anzeige oben links zeigt dir alle Ressourcen
+3. **Nahrungsproduktion aufbauen**:
+   - **Bauernhof**: Produziert Weizen
+   - **Mühle**: Verarbeitet Weizen zu Mehl
+   - **Bäckerei**: Backt Brot aus Mehl
+   - **Brunnen**: Versorgt mit Wasser
 
-## 📊 Spielkonzept
+4. **Ressourcen sichern**:
+   - **Holzfäller**: Für Holz
+   - **Steinbruch**: Für Stein
+   - **Sägewerk**: Verarbeitet Holz zu Brettern
 
-### Ressourcen-System
-Das Spiel nutzt verschiedene Ressourcen:
-- 💰 **Münzen**: Hauptwährung zum Bauen
-- 🌲 **Holz**: Grundressource (aus Holzfäller)
-- 🪵 **Bretter**: Verarbeitetes Holz (aus Sägewerk)
-- 🪨 **Stein**: Für spezielle Gebäude
-- 💧 **Wasser**: Für Bewohner
-- 👥 **Bevölkerung**: Bewohner deiner Stadt
+5. **Bewohner glücklich halten**:
+   - Erfülle ihre Bedürfnisse (siehe Status oben links)
+   - Baue öffentliche Gebäude (Marktplatz, Taverne, Springbrunnen)
+   - Halte die Zufriedenheit über 50%
 
-### Produktionskette (v0.1)
+### Produktionsketten-Übersicht
+
+#### Nahrung 🌾
+```
+Bauernhof → Weizen → Mühle → Mehl → Bäckerei → Brot
+Fischhütte → Fisch → Räucherei → Geräucherter Fisch
+Jäger → Fleisch → Metzger → Würste
+Brunnen → Wasser
+```
+
+#### Rohstoffe & Handwerk ⚒️
 ```
 Holzfäller → Holz → Sägewerk → Bretter
+Steinbruch → Stein
+Mine → Eisenerz → Schmelze → Eisenbarren → Schmied → Waffen
+Holz + Eisenbarren → Werkzeugmacher → Werkzeuge
 ```
 
-In späteren Versionen kommen komplexere Ketten hinzu!
+#### Textilien 🧵
+```
+Schaffarm → Wolle → Weberei → Stoff → Schneiderei → Kleidung
+```
 
-## 🐛 Bekannte Einschränkungen (v0.1)
+#### Luxus 🍺
+```
+Bauernhof (Weizen) + Wasser → Brauerei → Bier
+```
 
-Dies ist ein früher Prototyp! Folgendes ist noch **nicht** implementiert:
-- ❌ Bewohner-Bedürfnisse (Zufriedenheit)
-- ❌ Militär-System
-- ❌ Komplexe Warenketten
-- ❌ Speichern/Laden
-- ❌ Musik und Soundeffekte
-- ❌ Tutorial
-- ❌ Gebäude-Upgrades
-- ❌ Verschiedene Biome
+### Bewohner-Bedürfnisse
 
-Diese Features kommen in zukünftigen Versionen!
+| Stufe | Ab Glück | Bedürfnisse | Steuern |
+|-------|----------|-------------|---------|
+| **Siedler** | 0% | Wasser, Brot | 1 💰/Min |
+| **Bürger** | 60% | + Fisch, Kleidung | 3 💰/Min |
+| **Patrizier** | 80% | + Würste, Bier, Ger. Fisch | 10 💰/Min |
+
+### Tipps für fortgeschrittene Spieler
+
+1. **Produktionsketten optimieren**: Platziere zusammengehörige Gebäude nah beieinander
+
+2. **Mehrfachproduktion**: Baue mehrere Gebäude des gleichen Typs für höheren Output
+
+3. **Öffentliche Gebäude strategisch platzieren**:
+   - Marktplatz (+15% Glück in Reichweite 8)
+   - Taverne (+20% Glück in Reichweite 6, verbraucht Bier!)
+   - Springbrunnen (+10% Glück in Reichweite 5)
+
+4. **Ressourcen-Überschuss**: Achte auf die Produktionsraten (z.B. "+5/min")
+
+5. **Regelmäßig speichern**: Nutze F5 oder warte auf den Autosave
+
+## 📊 Gebäude-Kosten-Tabelle (Auswahl)
+
+| Gebäude | Kosten | Produktion | Arbeiter |
+|---------|--------|------------|----------|
+| Hütte | 15💰 8🌲 | +2👥 | 0 |
+| Holzfäller | 10💰 | 1🌲/3s | 1 |
+| Bauernhof | 25💰 10🌲 | 2🌾/8s | 2 |
+| Bäckerei | 50💰 20🌲 5🪨 | 3🍞/5s | 2 |
+| Marktplatz | 100💰 40🌲 30🪨 | +15% Glück | 2 |
+| Mine | 80💰 30🌲 20🪨 | 1⛏️/10s | 3 |
+
+Vollständige Liste: Drücke **B** im Spiel und wechsle durch die Kategorien!
+
+## 🎯 Was ist neu in v0.2?
+
+### Gegenüber v0.1:
+
+✅ **+22 neue Gebäude** (von 5 auf 27)
+✅ **Bewohner-System** mit Bedürfnissen und 3 Stufen
+✅ **Zufriedenheitssystem** (Glück beeinflusst Bevölkerung)
+✅ **6 komplexe Produktionsketten** (Nahrung, Textilien, etc.)
+✅ **Speichern/Laden** (F5/F9 + Autosave)
+✅ **Interaktives Tutorial** (6 Schritte)
+✅ **Kategorisiertes Baumenü** (8 Kategorien)
+✅ **Sound-System-Architektur**
+✅ **Verbesserte UI** mit Icons und Farbcodierung
+✅ **Öffentliche Gebäude** mit Glücks-Boni
+✅ **Steuer-Einkommen** von Bewohnern
 
 ## 🔧 Technische Details
 
 ### Projekt-Struktur
 ```
 village-valley/
-├── main.py                 # Haupteinstiegspunkt
-├── requirements.txt        # Python-Dependencies
+├── main.py                    # Hauptspiel & Game-Loop
+├── requirements.txt           # Python-Dependencies
+├── saves/                     # Spielstände (auto-generiert)
 ├── game/
 │   ├── __init__.py
-│   ├── config.py          # Spiel-Konfiguration
-│   ├── resource_manager.py # Ressourcen-Verwaltung
-│   ├── grid.py            # Grid-System
-│   ├── building.py        # Gebäude-Logik
-│   └── ui.py              # Benutzeroberfläche
-└── README.md              # Diese Datei
+│   ├── config.py             # Konfiguration (27 Gebäude, Bedürfnisse, etc.)
+│   ├── resource_manager.py  # Ressourcen-Verwaltung
+│   ├── grid.py               # Grid-basiertes Bau-System
+│   ├── building.py           # Gebäude-Logik & Produktion
+│   ├── ui.py                 # UI (HUD, Menüs, Tutorial-Panel)
+│   ├── population.py         # Bewohner-System (NEU!)
+│   ├── tutorial.py           # Tutorial-Manager (NEU!)
+│   ├── sound_manager.py      # Sound-System (NEU!)
+│   └── save_system.py        # Speichern/Laden (NEU!)
+└── README.md                  # Diese Datei
 ```
 
 ### Verwendete Technologien
 - **Python 3.8+**: Programmiersprache
 - **Ursina Engine**: 3D-Game-Engine (basiert auf Panda3D)
-- **Panda3D**: 3D-Rendering-Engine
+- **JSON**: Speicherstand-Format
 
 ### System-Anforderungen
-- **Minimum**:
-  - OS: Windows 10 / macOS 10.14 / Linux
-  - RAM: 2 GB
-  - Python: 3.8+
-  - Grafik: Integrierte Grafikkarte
+- **OS**: Windows 10 / macOS 10.14 / Linux
+- **RAM**: 4 GB empfohlen
+- **Python**: 3.8+
+- **Grafik**: Integrierte Grafikkarte ausreichend
+
+## 🐛 Bekannte Einschränkungen
+
+Dies ist Version 0.2! Folgendes ist noch **nicht** oder **teilweise** implementiert:
+
+- ❌ Komplette Militär-Mechaniken (Angriffe, Verteidigung)
+- ❌ Echte Sound-Effekte und Musik (Struktur vorhanden)
+- ❌ Achievements-System (geplant)
+- ❌ Verschiedene Biome
+- ❌ Jahreszeiten
+- ❌ Gebäude-Upgrades (Level 2/3)
+- ❌ Handel mit NPCs
+- ❌ Kampagnen-Modus
+- ⚠️ Tutorial könnte erweitert werden
+- ⚠️ Baumenü-Scrolling (max. 6 Gebäude pro Kategorie sichtbar)
+
+Diese Features kommen in zukünftigen Versionen!
 
 ## 🎯 Roadmap
 
-### Version 0.2 (geplant)
-- ✅ Bewohner-System mit Bedürfnissen
-- ✅ Speichern/Laden
-- ✅ Mehr Gebäude (10+ Typen)
-- ✅ Sound-Effekte
-
 ### Version 0.3 (geplant)
-- ✅ Militär-System (Basis)
+- ✅ Gebäude-Upgrades (Stufe 2 & 3)
+- ✅ Echte Sound-Effekte
+- ✅ Achievements-System
 - ✅ Erweiterte Warenketten
-- ✅ Tutorial
-- ✅ Kampagnen-Modus
+- ✅ Mehrere Speicherslots
+- ✅ Statistiken-Bildschirm
+
+### Version 0.4 (geplant)
+- ✅ Militär-System mit Angriffen
+- ✅ Kampagnen-Modus (5 Szenarien)
+- ✅ Verschiedene Biome
+- ✅ Jahreszeiten-System
+- ✅ Handel mit NPCs
 
 ### Version 1.0 (Full Release)
 - ✅ Alle Features aus dem Design-Dokument
-- ✅ Musik
-- ✅ Achievements
-- ✅ Multiple Biome
+- ✅ Hintergrundmusik
+- ✅ Komplett balanciertes Gameplay
+- ✅ Polish & Bug-Fixes
 
 ## 🤝 Feedback & Contribution
 
-Dies ist ein Prototyp! Feedback ist willkommen:
-- Fehler gefunden? Bitte melden!
-- Ideen für Features? Gerne teilen!
-- Code-Verbesserungen? Pull Requests willkommen!
+Feedback ist herzlich willkommen!
 
-## 📝 Lizenz
+- 🐛 Bugs gefunden? Bitte melden!
+- 💡 Ideen für Features? Gerne teilen!
+- 💻 Code-Verbesserungen? Pull Requests willkommen!
 
-[Bitte Lizenz hinzufügen]
+## 📝 Change-Log
+
+### v0.2 (aktuell)
+- Hinzugefügt: 22 neue Gebäudetypen
+- Hinzugefügt: Bewohner-System mit Bedürfnissen
+- Hinzugefügt: Zufriedenheitssystem
+- Hinzugefügt: Komplexe Produktionsketten
+- Hinzugefügt: Speichern/Laden-System
+- Hinzugefügt: Interaktives Tutorial
+- Hinzugefügt: Sound-System-Architektur
+- Verbessert: UI mit Kategorien und Icons
+- Verbessert: Ressourcen-Management
+- ~2500 Zeilen Code hinzugefügt
+
+### v0.1 (Initial Prototype)
+- Basis-Gameplay mit 5 Gebäuden
+- Grid-basiertes Bauen
+- Einfache Produktionskette (Holz → Bretter)
+- Kamera-System
+- Grundlegendes UI
 
 ## 🙏 Credits
 
@@ -189,6 +326,6 @@ Dies ist ein Prototyp! Feedback ist willkommen:
 
 ---
 
-**Viel Spaß beim Bauen deiner Siedlung!** 🏘️✨
+**Viel Spaß beim Aufbau deiner blühenden Siedlung!** 🏘️✨
 
-*Version 0.1 - Prototype - 2025*
+*Version 0.2 - Major Update - November 2025*

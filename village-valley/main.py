@@ -1,32 +1,39 @@
 #!/usr/bin/env python3
 """
-VILLAGE VALLEY - Prototype v0.1
+VILLAGE VALLEY - v0.2
 Ein charmantes Aufbauspiel mit minimalistischer 3D-Ästhetik
 
 Steuerung:
 - Mausklick: Gebäude platzieren / auswählen
 - B: Baumenü öffnen/schließen
-- ESC: Baumodus abbrechen
+- ESC: Baumodus/Menüs abbrechen
 - WASD: Kamera bewegen
 - Mausrad: Zoom
 - Q/E: Kamera rotieren
 - SPACE: Pause/Fortsetzen
 - 1/2/3: Spielgeschwindigkeit ändern
+- F5: Speichern
+- F9: Laden
+- T: Tutorial überspringen
 """
 
 from ursina import Ursina, camera, color, mouse, held_keys, Vec3, time
-from ursina import EditorCamera, destroy, invoke
+from ursina import destroy, invoke
 import sys
 
 from game.config import (
     WINDOW_TITLE, WINDOW_SIZE, TARGET_FPS,
     CAMERA_START_POSITION, CAMERA_ROTATION,
-    GAME_SPEEDS
+    GAME_SPEEDS, AUTO_SAVE_INTERVAL
 )
 from game.resource_manager import ResourceManager
 from game.grid import Grid
 from game.building import create_building
 from game.ui import GameUI
+from game.population import PopulationManager
+from game.tutorial import TutorialManager
+from game.sound_manager import get_sound_manager
+from game.save_system import SaveSystem, create_game_state, restore_game_state
 
 
 class VillageValleyGame:
@@ -37,21 +44,38 @@ class VillageValleyGame:
         self.paused = False
         self.game_speed = 1.0
         self.game_speed_index = 0
+        self.game_time = 0
+        self.autosave_timer = 0
 
         # Initialisiere Systeme
         self.resource_manager = ResourceManager()
         self.grid = Grid()
-        self.ui = GameUI(self.resource_manager)
+        self.population_manager = PopulationManager(self.resource_manager)
+        self.tutorial_manager = TutorialManager()
+        self.sound_manager = get_sound_manager()
+        self.save_system = SaveSystem()
+
+        # UI (mit Tutorial-Manager)
+        self.ui = GameUI(self.resource_manager, self.tutorial_manager)
 
         # Bauen-System
         self.preview_building = None
         self.buildings = []
 
+        # Achievements
+        self.achievements_unlocked = []
+
         # Kamera Setup
         self.setup_camera()
 
+        # Tutorial starten
+        self.tutorial_manager.start()
+
         # Startmeldung
-        self.ui.show_info("Willkommen bei Village Valley! Drücke B zum Bauen.", 5.0)
+        self.ui.show_info("Willkommen bei Village Valley v0.2!", 5.0)
+
+        # Musik starten
+        self.sound_manager.play_music()
 
     def setup_camera(self):
         """Richtet die Kamera ein (isometrische Ansicht)"""
@@ -61,6 +85,11 @@ class VillageValleyGame:
     def update(self):
         """Update-Methode (wird jeden Frame aufgerufen)"""
         if not self.paused:
+            dt = time.dt * self.game_speed
+
+            # Game-Time
+            self.game_time += dt
+
             # Kamera-Steuerung
             self.handle_camera()
 
@@ -70,11 +99,29 @@ class VillageValleyGame:
             # UI Update
             self.ui.update()
 
+            # Bevölkerung Update
+            self.population_manager.update(dt)
+
+            # Tutorial Update
+            self.tutorial_manager.update(dt, self)
+
             # Berechne Produktionsraten
             self.update_production_rates()
 
+            # Zufriedenheits-Boni von Gebäuden
+            self.update_happiness_bonuses()
+
+            # Autosave
+            self.autosave_timer += dt
+            if self.autosave_timer >= AUTO_SAVE_INTERVAL:
+                self.autosave()
+                self.autosave_timer = 0
+
     def handle_camera(self):
         """Verarbeitet Kamera-Bewegung"""
+        if self.ui.save_menu and self.ui.save_menu.visible:
+            return  # Keine Kamera-Bewegung im Menü
+
         camera_speed = 10 * time.dt
 
         # WASD Bewegung
@@ -99,16 +146,19 @@ class VillageValleyGame:
 
     def handle_input(self):
         """Verarbeitet Spieler-Input"""
-        from ursina import mouse, held_keys
-
         # Baumenü Toggle
         if held_keys['b']:
             self.ui.toggle_build_menu()
             held_keys['b'] = False
 
-        # Baumodus abbrechen
+        # Escape - Mehrere Funktionen
         if held_keys['escape']:
-            self.cancel_building()
+            if self.ui.save_menu and self.ui.save_menu.visible:
+                self.ui.hide_save_menu()
+            elif self.ui.selected_building_type:
+                self.cancel_building()
+            elif self.ui.build_menu.visible:
+                self.ui.build_menu.visible = False
             held_keys['escape'] = False
 
         # Pause
@@ -127,6 +177,20 @@ class VillageValleyGame:
             self.set_game_speed(2)
             held_keys['3'] = False
 
+        # Speichern/Laden
+        if held_keys['f5']:
+            self.save_game()
+            held_keys['f5'] = False
+        if held_keys['f9']:
+            self.load_game()
+            held_keys['f9'] = False
+
+        # Tutorial überspringen
+        if held_keys['t'] and self.tutorial_manager.is_active():
+            self.tutorial_manager.skip()
+            self.ui.show_info("Tutorial übersprungen", 2.0)
+            held_keys['t'] = False
+
         # Bauen-Modus
         if self.ui.selected_building_type:
             self.handle_building_placement()
@@ -142,7 +206,6 @@ class VillageValleyGame:
             if not self.preview_building:
                 from game.config import BUILDINGS
                 building_data = BUILDINGS[self.ui.selected_building_type]
-                size = building_data.get("size", (1, 1))
 
                 self.preview_building = create_building(
                     self.ui.selected_building_type,
@@ -172,12 +235,14 @@ class VillageValleyGame:
         # Prüfe Kosten
         if not self.resource_manager.can_afford(building_data["cost"]):
             self.ui.show_info("Nicht genug Ressourcen!", 2.0)
+            self.sound_manager.on_error()
             return
 
         # Prüfe Position
         size = building_data.get("size", (1, 1))
         if not self.grid.is_valid_position(grid_pos[0], grid_pos[1], size):
             self.ui.show_info("Ungültige Position!", 2.0)
+            self.sound_manager.on_error()
             return
 
         # Bezahle Kosten
@@ -191,20 +256,28 @@ class VillageValleyGame:
         self.grid.place_building(building, grid_pos[0], grid_pos[1])
         self.buildings.append(building)
 
-        # Füge Arbeiter hinzu wenn nötig
+        # Füge Arbeiter/Population hinzu
         workers = building_data.get("workers", 0)
         if workers > 0:
             self.resource_manager.add("workers", workers)
 
+        population = building_data.get("population", 0)
+        if population > 0:
+            self.population_manager.add_citizen(population)
+
         self.ui.show_info(f"{building_data['name']} gebaut!", 2.0)
+        self.sound_manager.on_building_placed()
 
         # Lösche Preview
         if self.preview_building:
             destroy(self.preview_building)
             self.preview_building = None
 
-        # Behalte Baumodus bei
-        # self.ui.cancel_building()
+        # Tutorial-Check
+        if self.tutorial_manager.is_active():
+            step = self.tutorial_manager.get_current_step()
+            if step and self.tutorial_manager.check_condition(self):
+                self.tutorial_manager.advance()
 
     def cancel_building(self):
         """Bricht den Baumodus ab"""
@@ -226,6 +299,7 @@ class VillageValleyGame:
             self.game_speed = GAME_SPEEDS[speed_index]
             time.dt_scale = self.game_speed
             self.ui.show_info(f"Geschwindigkeit: {self.game_speed}x", 1.5)
+            self.ui.hud.speed_text.text = f"Speed: {self.game_speed}x"
 
     def update_production_rates(self):
         """Berechnet Produktions- und Verbrauchsraten"""
@@ -249,6 +323,67 @@ class VillageValleyGame:
                         consumption[resource] = consumption.get(resource, 0) + rate
 
         self.resource_manager.update_rates(production, consumption)
+
+    def update_happiness_bonuses(self):
+        """Wendet Glücks-Boni von Gebäuden an"""
+        from game.config import BUILDINGS
+
+        for building in self.buildings:
+            if hasattr(building, 'building_data'):
+                bonus = building.building_data.get("happiness_bonus", 0)
+                if bonus > 0:
+                    # Wende Bonus auf Population an
+                    radius = building.building_data.get("radius", 0)
+                    self.population_manager.apply_happiness_bonus(
+                        bonus * time.dt * 0.1,  # Langsam über Zeit
+                        radius,
+                        building.position
+                    )
+
+    def save_game(self, slot: str = "manual"):
+        """Speichert das Spiel"""
+        try:
+            game_state = create_game_state(self)
+            success = self.save_system.save_game(game_state, slot)
+
+            if success:
+                self.ui.show_info("Spiel gespeichert!", 2.0)
+                self.sound_manager.play_sound("achievement")
+            else:
+                self.ui.show_info("Fehler beim Speichern!", 2.0)
+                self.sound_manager.on_error()
+        except Exception as e:
+            print(f"[Game] Fehler beim Speichern: {e}")
+            self.ui.show_info("Fehler beim Speichern!", 2.0)
+            self.sound_manager.on_error()
+
+    def load_game(self, slot: str = "manual"):
+        """Lädt das Spiel"""
+        try:
+            game_state = self.save_system.load_game(slot)
+
+            if game_state:
+                success = restore_game_state(self, game_state)
+                if success:
+                    self.ui.show_info("Spiel geladen!", 2.0)
+                    self.sound_manager.play_sound("achievement")
+                else:
+                    self.ui.show_info("Fehler beim Laden!", 2.0)
+                    self.sound_manager.on_error()
+            else:
+                self.ui.show_info("Kein Speicherstand gefunden!", 2.0)
+                self.sound_manager.on_error()
+        except Exception as e:
+            print(f"[Game] Fehler beim Laden: {e}")
+            import traceback
+            traceback.print_exc()
+            self.ui.show_info("Fehler beim Laden!", 2.0)
+            self.sound_manager.on_error()
+
+    def autosave(self):
+        """Erstellt einen Autosave"""
+        print("[Game] Autosave...")
+        self.save_game(slot="autosave")
 
 
 def main():
