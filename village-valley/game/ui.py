@@ -22,7 +22,13 @@ class GameUI:
         self.tutorial_panel = TutorialPanel(tutorial_manager) if tutorial_manager else None
         self.save_menu = None  # Wird bei Bedarf erstellt
 
+        # Neue Screens (v0.3)
+        self.statistics_screen = StatisticsScreen()
+        self.achievements_screen = AchievementsScreen()
+        self.achievement_notification = AchievementNotification()
+
         self.selected_building_type = None
+        self.selected_building_for_upgrade = None  # Für Upgrade-Modus
 
     def toggle_build_menu(self):
         """Öffnet/Schließt das Baumenü"""
@@ -52,12 +58,25 @@ class GameUI:
         if self.save_menu:
             self.save_menu.hide()
 
+    def show_statistics(self):
+        """Zeigt den Statistiken-Bildschirm"""
+        self.statistics_screen.show()
+
+    def show_achievements(self):
+        """Zeigt den Achievements-Bildschirm"""
+        self.achievements_screen.show()
+
+    def show_achievement_notification(self, achievement_id: str):
+        """Zeigt eine Achievement-Benachrichtigung"""
+        self.achievement_notification.show(achievement_id)
+
     def update(self):
         """Update UI (wird jeden Frame aufgerufen)"""
         self.hud.update()
         if self.tutorial_panel:
             self.tutorial_panel.update()
         self.info_panel.update()
+        self.achievement_notification.update()
 
 
 class HUD:
@@ -540,3 +559,298 @@ class SaveLoadMenu:
         from main import game
         game.load_game()
         self.hide()
+
+
+class StatisticsScreen:
+    """Statistiken-Bildschirm"""
+
+    def __init__(self):
+        self.visible = False
+
+        # Hintergrund-Panel
+        self.panel = Panel(
+            position=(0, 0),
+            scale=(0.8, 0.85),
+            color=color.rgba(240, 240, 240, 250)
+        )
+        self.panel.visible = False
+
+        # Titel
+        self.title = Text(
+            text="📊 STATISTIKEN",
+            position=(0, 0.4),
+            scale=3,
+            color=COLOR_UI_TEXT,
+            origin=(0, 0),
+            parent=camera.ui
+        )
+        self.title.visible = False
+
+        # Statistik-Texte
+        self.stat_texts = []
+        self._create_stat_display()
+
+        # Close-Button
+        self.close_btn = Button(
+            text="Schließen (S)",
+            scale=(0.3, 0.06),
+            position=(0, -0.35),
+            color=color.rgb(180, 180, 180),
+            parent=camera.ui
+        )
+        self.close_btn.on_click = self.hide
+        self.close_btn.visible = False
+
+    def _create_stat_display(self):
+        """Erstellt die Statistik-Anzeige"""
+        y_start = 0.3
+        line_height = 0.05
+
+        # Platzhalter für Statistiken
+        for i in range(12):
+            text = Text(
+                text="",
+                position=(-0.35, y_start - i * line_height),
+                scale=1.5,
+                color=COLOR_UI_TEXT,
+                origin=(-1, 0),
+                parent=camera.ui
+            )
+            text.visible = False
+            self.stat_texts.append(text)
+
+    def show(self):
+        """Zeigt den Statistiken-Bildschirm"""
+        self.visible = True
+        self.panel.visible = True
+        self.title.visible = True
+        self.close_btn.visible = True
+
+        # Aktualisiere Statistiken
+        self.update_display()
+
+        for text in self.stat_texts:
+            text.visible = True
+
+    def hide(self):
+        """Versteckt den Bildschirm"""
+        self.visible = False
+        self.panel.visible = False
+        self.title.visible = False
+        self.close_btn.visible = False
+        for text in self.stat_texts:
+            text.visible = False
+
+    def update_display(self):
+        """Aktualisiert die Anzeige"""
+        from main import game
+
+        if not hasattr(game, 'statistics'):
+            return
+
+        summary = game.statistics.get_summary()
+
+        # Zeige Statistiken
+        i = 0
+        for key, value in summary.items():
+            if i < len(self.stat_texts):
+                self.stat_texts[i].text = f"{key}: {value}"
+                i += 1
+
+        # Top Gebäude
+        if i < len(self.stat_texts):
+            self.stat_texts[i].text = "\nMeist gebaute Gebäude:"
+            i += 1
+
+        top_buildings = game.statistics.get_top_buildings(3)
+        for building_type, count in top_buildings:
+            if i < len(self.stat_texts):
+                from game.config import BUILDINGS
+                name = BUILDINGS.get(building_type, {}).get("name", building_type)
+                self.stat_texts[i].text = f"  • {name}: {count}x"
+                i += 1
+
+
+class AchievementsScreen:
+    """Achievement-Bildschirm"""
+
+    def __init__(self):
+        self.visible = False
+
+        # Hintergrund-Panel
+        self.panel = Panel(
+            position=(0, 0),
+            scale=(0.7, 0.8),
+            color=color.rgba(240, 240, 240, 250)
+        )
+        self.panel.visible = False
+
+        # Titel
+        self.title = Text(
+            text="🏆 ERFOLGE",
+            position=(0, 0.38),
+            scale=3,
+            color=COLOR_UI_TEXT,
+            origin=(0, 0),
+            parent=camera.ui
+        )
+        self.title.visible = False
+
+        # Fortschritt
+        self.progress_text = Text(
+            text="",
+            position=(0, 0.32),
+            scale=1.5,
+            color=color.rgb(100, 100, 100),
+            origin=(0, 0),
+            parent=camera.ui
+        )
+        self.progress_text.visible = False
+
+        # Achievement-Einträge
+        self.achievement_entries = []
+        self._create_achievement_display()
+
+        # Close-Button
+        self.close_btn = Button(
+            text="Schließen (A)",
+            scale=(0.25, 0.06),
+            position=(0, -0.32),
+            color=color.rgb(180, 180, 180),
+            parent=camera.ui
+        )
+        self.close_btn.on_click = self.hide
+        self.close_btn.visible = False
+
+    def _create_achievement_display(self):
+        """Erstellt die Achievement-Anzeige"""
+        y_start = 0.25
+        line_height = 0.08
+
+        # Max 6 Achievements sichtbar
+        for i in range(6):
+            text = Text(
+                text="",
+                position=(-0.3, y_start - i * line_height),
+                scale=1.3,
+                color=COLOR_UI_TEXT,
+                origin=(-1, 0),
+                parent=camera.ui
+            )
+            text.visible = False
+            self.achievement_entries.append(text)
+
+    def show(self):
+        """Zeigt den Achievement-Bildschirm"""
+        self.visible = True
+        self.panel.visible = True
+        self.title.visible = True
+        self.progress_text.visible = True
+        self.close_btn.visible = True
+
+        # Aktualisiere Achievements
+        self.update_display()
+
+        for entry in self.achievement_entries:
+            entry.visible = True
+
+    def hide(self):
+        """Versteckt den Bildschirm"""
+        self.visible = False
+        self.panel.visible = False
+        self.title.visible = False
+        self.progress_text.visible = False
+        self.close_btn.visible = False
+        for entry in self.achievement_entries:
+            entry.visible = False
+
+    def update_display(self):
+        """Aktualisiert die Anzeige"""
+        from main import game
+
+        if not hasattr(game, 'achievement_manager'):
+            return
+
+        achievements = game.achievement_manager.get_all_achievements()
+        progress = game.achievement_manager.get_completion_percentage()
+
+        self.progress_text.text = f"Fortschritt: {game.achievement_manager.get_unlocked_count()}/{game.achievement_manager.get_total_count()} ({progress:.0f}%)"
+
+        # Zeige Achievements
+        for i, achievement in enumerate(achievements[:6]):
+            if i < len(self.achievement_entries):
+                icon = achievement["icon"]
+                name = achievement["name"]
+                unlocked = achievement["unlocked"]
+
+                status = "✅" if unlocked else "🔒"
+                text_color = color.rgb(50, 150, 50) if unlocked else color.rgb(150, 150, 150)
+
+                self.achievement_entries[i].text = f"{status} {icon} {name}"
+                self.achievement_entries[i].color = text_color
+
+
+class AchievementNotification:
+    """Pop-up Benachrichtigung für Achievements"""
+
+    def __init__(self):
+        self.visible = False
+        self.display_timer = 0
+
+        # Panel
+        self.panel = Panel(
+            position=(0, 0.25),
+            scale=(0.5, 0.15),
+            color=color.rgba(255, 215, 0, 240)  # Gold
+        )
+        self.panel.visible = False
+
+        # Text
+        self.title_text = Text(
+            text="🏆 ERFOLG FREIGESCHALTET!",
+            position=(0, 0.3),
+            scale=2,
+            color=color.rgb(50, 50, 50),
+            origin=(0, 0),
+            parent=camera.ui
+        )
+        self.title_text.visible = False
+
+        self.achievement_text = Text(
+            text="",
+            position=(0, 0.25),
+            scale=1.8,
+            color=color.rgb(60, 60, 60),
+            origin=(0, 0),
+            parent=camera.ui
+        )
+        self.achievement_text.visible = False
+
+    def show(self, achievement_id: str, duration: float = 4.0):
+        """Zeigt eine Achievement-Benachrichtigung"""
+        from game.config import ACHIEVEMENTS
+
+        if achievement_id in ACHIEVEMENTS:
+            achievement = ACHIEVEMENTS[achievement_id]
+            self.achievement_text.text = f"{achievement['icon']} {achievement['name']}"
+
+            self.visible = True
+            self.display_timer = duration
+            self.panel.visible = True
+            self.title_text.visible = True
+            self.achievement_text.visible = True
+
+    def update(self):
+        """Update (für automatisches Ausblenden)"""
+        if self.visible and self.display_timer > 0:
+            from ursina import time
+            self.display_timer -= time.dt
+            if self.display_timer <= 0:
+                self.hide()
+
+    def hide(self):
+        """Versteckt die Benachrichtigung"""
+        self.visible = False
+        self.panel.visible = False
+        self.title_text.visible = False
+        self.achievement_text.visible = False

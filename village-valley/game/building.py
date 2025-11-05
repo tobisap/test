@@ -105,10 +105,90 @@ class Building(Entity):
         """Setzt die Produktion fort"""
         self.production_paused = False
 
-    def upgrade(self):
-        """Upgraded das Gebäude (für spätere Versionen)"""
-        self.level += 1
-        self.scale *= 1.1  # Visuelles Feedback
+    def can_upgrade(self) -> bool:
+        """Prüft ob das Gebäude upgraded werden kann"""
+        from game.config import UPGRADEABLE_BUILDINGS
+        return (self.building_type in UPGRADEABLE_BUILDINGS and
+                self.level < 3)
+
+    def get_upgrade_cost(self) -> dict:
+        """Berechnet die Kosten für das nächste Upgrade"""
+        if not self.can_upgrade():
+            return {}
+
+        from game.config import UPGRADE_DATA, BUILDINGS
+
+        next_level = self.level + 1
+        upgrade_key = f"level_{next_level}"
+
+        if upgrade_key not in UPGRADE_DATA:
+            return {}
+
+        # Basis-Kosten des Gebäudes
+        base_cost = BUILDINGS[self.building_type]["cost"]
+        multiplier = UPGRADE_DATA[upgrade_key]["cost_multiplier"]
+
+        # Berechne Upgrade-Kosten
+        upgrade_cost = {}
+        for resource, amount in base_cost.items():
+            upgrade_cost[resource] = int(amount * multiplier)
+
+        return upgrade_cost
+
+    def upgrade(self, resource_manager=None) -> bool:
+        """
+        Upgraded das Gebäude auf das nächste Level
+
+        Args:
+            resource_manager: ResourceManager zum Bezahlen der Kosten
+
+        Returns:
+            True wenn erfolgreich, False sonst
+        """
+        if not self.can_upgrade():
+            return False
+
+        from game.config import UPGRADE_DATA
+
+        # Kosten prüfen und bezahlen
+        upgrade_cost = self.get_upgrade_cost()
+        if resource_manager:
+            if not resource_manager.can_afford(upgrade_cost):
+                return False
+            resource_manager.pay_cost(upgrade_cost)
+
+        # Upgrade durchführen
+        next_level = self.level + 1
+        upgrade_key = f"level_{next_level}"
+        upgrade_data = UPGRADE_DATA[upgrade_key]
+
+        # Level erhöhen
+        self.level = next_level
+
+        # Visuelles Feedback
+        scale_bonus = upgrade_data["scale_bonus"]
+        self.scale *= scale_bonus
+
+        # Farbe etwas heller/goldener machen
+        if next_level == 2:
+            self.color = color.brightness(self.color, 1.15)
+        elif next_level == 3:
+            self.color = color.brightness(self.color, 1.3)
+
+        # Produktions-Bonus anwenden
+        if "production" in self.building_data:
+            production_bonus = upgrade_data["production_bonus"]
+            for resource in self.building_data["production"]:
+                self.building_data["production"][resource] = int(
+                    self.building_data["production"][resource] * (1 + production_bonus)
+                )
+
+        # Geschwindigkeits-Bonus (reduzierte Produktionszeit)
+        if "production_time" in self.building_data:
+            speed_bonus = upgrade_data["speed_bonus"]
+            self.building_data["production_time"] *= (1 - speed_bonus)
+
+        return True
 
     def destroy_building(self):
         """Zerstört das Gebäude"""

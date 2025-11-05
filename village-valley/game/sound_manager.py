@@ -27,22 +27,46 @@ class SoundManager:
         Lädt Sound-Dateien
 
         Hinweis: Ursina unterstützt Audio über Panda3D
-        Für einen einfachen Prototyp implementieren wir hier nur die Struktur.
-        Sounds werden geladen wenn die Dateien existieren.
         """
+        # Generiere Sounds wenn sie nicht existieren
+        self._ensure_sounds_exist()
+
         for sound_name, sound_path in SOUNDS.items():
             if os.path.exists(sound_path):
                 try:
-                    # Ursina Audio würde hier geladen werden
-                    # from ursina import Audio
-                    # self.sounds[sound_name] = Audio(sound_path, autoplay=False)
-                    self.sounds[sound_name] = sound_path
+                    # Ursina Audio
+                    from ursina import Audio
+                    self.sounds[sound_name] = Audio(sound_path, autoplay=False, loop=False)
                     print(f"[SoundManager] Sound geladen: {sound_name}")
                 except Exception as e:
                     print(f"[SoundManager] Fehler beim Laden von {sound_name}: {e}")
+                    self.sounds[sound_name] = None
             else:
-                # Sound-Datei existiert nicht, aber das ist OK für den Prototyp
-                pass
+                print(f"[SoundManager] Sound nicht gefunden: {sound_path}")
+                self.sounds[sound_name] = None
+
+    def _ensure_sounds_exist(self):
+        """Generiert Sounds falls sie noch nicht existieren"""
+        sounds_dir = "sounds"
+
+        # Prüfe ob mindestens ein Sound fehlt
+        needs_generation = False
+        for sound_path in SOUNDS.values():
+            if not os.path.exists(sound_path):
+                needs_generation = True
+                break
+
+        if needs_generation:
+            print("[SoundManager] Sounds fehlen, generiere prozedural...")
+            try:
+                from game.procedural_sounds import generate_all_sounds, generate_simple_music
+                generate_all_sounds(sounds_dir)
+                # Generiere auch Musik
+                music_path = os.path.join(sounds_dir, "ambient.wav")
+                if not os.path.exists(music_path):
+                    generate_simple_music(music_path, duration=30.0)
+            except Exception as e:
+                print(f"[SoundManager] Fehler beim Generieren: {e}")
 
     def play_sound(self, sound_name: str):
         """
@@ -54,16 +78,14 @@ class SoundManager:
         if not self.sound_enabled:
             return
 
-        if sound_name in self.sounds:
+        if sound_name in self.sounds and self.sounds[sound_name]:
             try:
-                # Würde Sound abspielen wenn verfügbar
-                # self.sounds[sound_name].play()
-                print(f"[SoundManager] Sound: {sound_name}")
+                # Sound abspielen
+                sound = self.sounds[sound_name]
+                sound.volume = self.sound_volume
+                sound.play()
             except Exception as e:
                 print(f"[SoundManager] Fehler beim Abspielen von {sound_name}: {e}")
-        else:
-            # Sound nicht gefunden, aber das ist OK
-            pass
 
     def play_music(self, music_name: str = "ambient_music", loop: bool = True):
         """
@@ -78,10 +100,15 @@ class SoundManager:
 
         if music_name in SOUNDS:
             try:
-                # Würde Musik abspielen wenn verfügbar
-                # from ursina import Audio
-                # self.current_music = Audio(SOUNDS[music_name], loop=loop, autoplay=True)
-                print(f"[SoundManager] Musik gestartet: {music_name}")
+                from ursina import Audio
+                music_path = SOUNDS[music_name]
+
+                if os.path.exists(music_path):
+                    self.current_music = Audio(music_path, loop=loop, autoplay=True)
+                    self.current_music.volume = self.music_volume
+                    print(f"[SoundManager] Musik gestartet: {music_name}")
+                else:
+                    print(f"[SoundManager] Musik-Datei nicht gefunden: {music_path}")
             except Exception as e:
                 print(f"[SoundManager] Fehler beim Abspielen von Musik: {e}")
 

@@ -6,7 +6,7 @@ Zentrale Konfiguration für Spieleinstellungen, Farben und Konstanten
 from ursina import color
 
 # ===== SPIEL-EINSTELLUNGEN =====
-WINDOW_TITLE = "Village Valley - v0.2"
+WINDOW_TITLE = "Village Valley - v0.3"
 WINDOW_SIZE = (1280, 720)
 TARGET_FPS = 60
 
@@ -566,7 +566,49 @@ ACHIEVEMENTS = {
     }
 }
 
+# ===== GEBÄUDE-UPGRADES =====
+# Upgrade-Kosten und Boni für jedes Level
+UPGRADE_DATA = {
+    "level_2": {
+        "cost_multiplier": 1.5,  # 1.5x die Baukosten
+        "production_bonus": 0.5,  # +50% Produktion
+        "speed_bonus": 0.25,      # -25% Produktionszeit (schneller)
+        "scale_bonus": 1.15,      # 15% größer
+        "description": "Verbessertes Gebäude - +50% Effizienz"
+    },
+    "level_3": {
+        "cost_multiplier": 2.5,  # 2.5x die Baukosten
+        "production_bonus": 1.0,  # +100% Produktion (doppelt)
+        "speed_bonus": 0.4,       # -40% Produktionszeit
+        "scale_bonus": 1.3,       # 30% größer
+        "description": "Meister-Gebäude - +100% Effizienz, teilweise automatisiert"
+    }
+}
+
+# Welche Gebäude können upgraded werden
+UPGRADEABLE_BUILDINGS = [
+    "lumberjack", "sawmill", "farm", "mill", "bakery",
+    "fishing_hut", "smokehouse", "hunters_lodge", "butcher",
+    "quarry", "mine", "smelter", "toolmaker", "blacksmith",
+    "sheep_farm", "weaver", "tailor", "brewery", "warehouse"
+]
+
 # ===== SPEICHERN/LADEN =====
 SAVE_FILE_PATH = "saves/"
-MAX_SAVE_SLOTS = 3
+MAX_SAVE_SLOTS = 5  # Erhöht von 3 auf 5
 AUTOSAVE_SLOT = "autosave"
+
+# ===== STATISTIKEN =====
+STATISTICS_TRACKED = [
+    "total_buildings_built",
+    "total_buildings_upgraded",
+    "total_resources_produced",
+    "total_resources_consumed",
+    "total_coins_earned",
+    "total_coins_spent",
+    "peak_population",
+    "peak_happiness",
+    "total_playtime",
+    "buildings_by_type",
+    "production_by_resource"
+]

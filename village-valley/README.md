@@ -1,12 +1,20 @@
-# 🏘️ VILLAGE VALLEY - v0.2
+# 🏘️ VILLAGE VALLEY - v0.3
 
 Ein charmantes Aufbau-Strategiespiel mit minimalistischer 3D-Ästhetik!
+
+## 🆕 NEU in v0.3!
+
+⬆️ **Gebäude-Upgrades** - Upgrade Gebäude auf Level 2 & 3 für doppelte Effizienz!
+🏆 **Achievement-System** - Schalte Erfolge frei und tracke deinen Fortschritt
+📊 **Statistiken** - Detaillierte Stats über deine Siedlung
+🔊 **Sound & Musik** - Prozedural generierte Sounds und Hintergrundmusik
+💾 **Mehr Speicherslots** - Bis zu 5 manuelle Saves + Autosave
 
 ## 📋 Übersicht
 
 Village Valley ist ein entspannendes Aufbauspiel, in dem du deine eigene Siedlung von einer kleinen Ansiedlung zu einer florierenden Stadt ausbaust. Verwalte Ressourcen, baue komplexe Produktionsketten auf, halte deine Bewohner glücklich und beobachte wie deine Siedlung wächst!
 
-### ✨ Features (v0.2)
+### ✨ Features (v0.3)
 
 #### 🏗️ Erweiterte Gebäude-System
 - **27+ Gebäudetypen** in 8 Kategorien:
@@ -57,10 +65,38 @@ Village Valley ist ein entspannendes Aufbauspiel, in dem du deine eigene Siedlun
 - **Speichern/Laden-Menü**
 - Bessere Ressourcen-Übersicht mit Icons (💰🌲🪨🍞💧👥)
 
-#### 🔊 Sound-System
-- Sound-Manager mit Event-basierter Architektur
-- Unterstützung für Musik und Sound-Effekte
-- (Sounds selbst müssen noch hinzugefügt werden)
+#### 🔊 Sound & Musik
+- **Prozedural generierte Sounds**: Klicks, Bauen, Errors, Achievements
+- **Hintergrundmusik**: Entspannende Loop-Musik
+- **Automatische Generierung**: Sounds werden beim ersten Start erstellt
+- **Lautstärke-Kontrolle**: Separat für Musik und SFX
+
+#### ⬆️ Gebäude-Upgrades (NEU!)
+- **3 Upgrade-Level**: Level 1 → 2 → 3
+- **Doppelte Effizienz**: Level 3 Gebäude produzieren 2x so viel!
+- **Schnellere Produktion**: -40% Produktionszeit auf Level 3
+- **Visuelles Feedback**: Gebäude werden größer und heller
+- **19 upgradeable Gebäude**: Fast alle Produktionsgebäude
+- **Rechtsklick** auf Gebäude zum Upgraden
+
+#### 🏆 Achievement-System (NEU!)
+- **4 Achievements** zum Freischalten
+- **Pop-up Benachrichtigungen** bei Erfolgen
+- **Fortschritts-Tracking**: Sehe deinen Completion-Prozentsatz
+- **Taste A**: Öffne Achievement-Bildschirm
+
+#### 📊 Statistiken (NEU!)
+- **Vollständiges Tracking** aller Aktionen
+- **Detaillierte Stats**: Gebäude gebaut, Ressourcen produziert, Münzen verdient
+- **Peak-Werte**: Höchste Bevölkerung & Zufriedenheit
+- **Top-Listen**: Meistgebaute Gebäude und Ressourcen
+- **Spielzeit-Tracking**: Sehe wie lange du gespielt hast
+- **Taste S**: Öffne Statistiken-Bildschirm
+
+#### 💾 Erweiterte Saves
+- **5 Speicherslots** (statt 3)
+- **Autosave** alle 5 Minuten
+- **Vollständige Daten**: Achievements & Statistiken werden mitgespeichert
 
 ## 🎮 Steuerung
 
@@ -72,12 +108,15 @@ Village Valley ist ein entspannendes Aufbauspiel, in dem du deine eigene Siedlun
 ### Spielsteuerung
 - **B**: Baumenü öffnen/schließen
 - **Linke Maustaste**: Gebäude platzieren
+- **Rechte Maustaste**: Gebäude upgraden (NEU!)
 - **ESC**: Baumodus/Menüs abbrechen
 - **SPACE**: Pause/Fortsetzen
 - **1/2/3**: Spielgeschwindigkeit (1x, 2x, 3x)
 - **F5**: Spiel speichern
 - **F9**: Spiel laden
 - **T**: Tutorial überspringen
+- **S**: Statistiken anzeigen (NEU!)
+- **A**: Achievements anzeigen (NEU!)
 
 ## 🚀 Installation
 
@@ -200,42 +239,43 @@ Bauernhof (Weizen) + Wasser → Brauerei → Bier
 
 Vollständige Liste: Drücke **B** im Spiel und wechsle durch die Kategorien!
 
-## 🎯 Was ist neu in v0.2?
+## 🎯 Was ist neu in v0.3?
 
-### Gegenüber v0.1:
+### Gegenüber v0.2:
 
-✅ **+22 neue Gebäude** (von 5 auf 27)
-✅ **Bewohner-System** mit Bedürfnissen und 3 Stufen
-✅ **Zufriedenheitssystem** (Glück beeinflusst Bevölkerung)
-✅ **6 komplexe Produktionsketten** (Nahrung, Textilien, etc.)
-✅ **Speichern/Laden** (F5/F9 + Autosave)
-✅ **Interaktives Tutorial** (6 Schritte)
-✅ **Kategorisiertes Baumenü** (8 Kategorien)
-✅ **Sound-System-Architektur**
-✅ **Verbesserte UI** mit Icons und Farbcodierung
-✅ **Öffentliche Gebäude** mit Glücks-Boni
-✅ **Steuer-Einkommen** von Bewohnern
+⬆️ **Gebäude-Upgrades** - 3 Level-System mit +100% Effizienz
+🏆 **Achievement-System** - 4 Erfolge mit Pop-up Benachrichtigungen
+📊 **Statistiken-Tracking** - Vollständige Statistiken über alles
+🔊 **Prozeduraler Sound** - 6 Sound-Effekte + Hintergrundmusik
+💾 **Mehr Saves** - 5 Slots statt 3
+✨ **Visuelle Upgrades** - Gebäude werden größer & heller
+📈 **Performance-Tracking** - Peak-Werte, Top-Listen
+🎵 **Musik-Loop** - 30 Sekunden entspannende Melodie
 
 ## 🔧 Technische Details
 
 ### Projekt-Struktur
 ```
 village-valley/
-├── main.py                    # Hauptspiel & Game-Loop
-├── requirements.txt           # Python-Dependencies
-├── saves/                     # Spielstände (auto-generiert)
+├── main.py                     # Hauptspiel & Game-Loop
+├── requirements.txt            # Python-Dependencies
+├── saves/                      # Spielstände (auto-generiert)
+├── sounds/                     # Sounds (auto-generiert beim Start)
 ├── game/
 │   ├── __init__.py
-│   ├── config.py             # Konfiguration (27 Gebäude, Bedürfnisse, etc.)
-│   ├── resource_manager.py  # Ressourcen-Verwaltung
-│   ├── grid.py               # Grid-basiertes Bau-System
-│   ├── building.py           # Gebäude-Logik & Produktion
-│   ├── ui.py                 # UI (HUD, Menüs, Tutorial-Panel)
-│   ├── population.py         # Bewohner-System (NEU!)
-│   ├── tutorial.py           # Tutorial-Manager (NEU!)
-│   ├── sound_manager.py      # Sound-System (NEU!)
-│   └── save_system.py        # Speichern/Laden (NEU!)
-└── README.md                  # Diese Datei
+│   ├── config.py              # Konfiguration (27 Gebäude, Bedürfnisse, Upgrades)
+│   ├── resource_manager.py   # Ressourcen-Verwaltung
+│   ├── grid.py                # Grid-basiertes Bau-System
+│   ├── building.py            # Gebäude-Logik, Produktion & Upgrades
+│   ├── ui.py                  # UI (HUD, Menüs, Stats, Achievements)
+│   ├── population.py          # Bewohner-System
+│   ├── tutorial.py            # Tutorial-Manager
+│   ├── sound_manager.py       # Sound-System mit Auto-Generierung
+│   ├── save_system.py         # Speichern/Laden
+│   ├── achievement_manager.py # Achievement-System (NEU v0.3!)
+│   ├── statistics_manager.py  # Statistik-Tracking (NEU v0.3!)
+│   └── procedural_sounds.py   # Sound-Generierung (NEU v0.3!)
+└── README.md                   # Diese Datei
 ```
 
 ### Verwendete Technologien
@@ -299,7 +339,20 @@ Feedback ist herzlich willkommen!
 
 ## 📝 Change-Log
 
-### v0.2 (aktuell)
+### v0.3 (aktuell)
+- ⬆️ Hinzugefügt: Gebäude-Upgrade-System (Level 1-3)
+- 🏆 Hinzugefügt: Achievement-System mit 4 Erfolgen
+- 📊 Hinzugefügt: Vollständiges Statistik-Tracking
+- 🔊 Hinzugefügt: Prozedurale Sound-Generierung
+- 🎵 Hinzugefügt: Hintergrundmusik
+- 💾 Erweitert: Speicherslots von 3 auf 5
+- 🎨 Verbessert: Visuelle Upgrades für Gebäude
+- 📈 Hinzugefügt: Peak-Tracking & Top-Listen
+- 🆕 Neue Steuerung: S (Stats), A (Achievements), Rechtsklick (Upgrade)
+- ~1500 Zeilen Code hinzugefügt
+- 3 neue Module (achievement_manager, statistics_manager, procedural_sounds)
+
+### v0.2
 - Hinzugefügt: 22 neue Gebäudetypen
 - Hinzugefügt: Bewohner-System mit Bedürfnissen
 - Hinzugefügt: Zufriedenheitssystem
@@ -328,4 +381,4 @@ Feedback ist herzlich willkommen!
 
 **Viel Spaß beim Aufbau deiner blühenden Siedlung!** 🏘️✨
 
-*Version 0.2 - Major Update - November 2025*
+*Version 0.3 - Upgrades, Achievements & Sound - November 2025*

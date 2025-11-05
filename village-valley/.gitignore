@@ -40,3 +40,4 @@ Thumbs.db
 saves/
 *.save
 logs/
+sounds/  # Prozedurale Sounds werden beim Start generiert

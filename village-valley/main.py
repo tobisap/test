@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-VILLAGE VALLEY - v0.2
+VILLAGE VALLEY - v0.3
 Ein charmantes Aufbauspiel mit minimalistischer 3D-Ästhetik
 
 Steuerung:
 - Mausklick: Gebäude platzieren / auswählen
+- Rechtsklick: Gebäude upgraden (wenn möglich)
 - B: Baumenü öffnen/schließen
 - ESC: Baumodus/Menüs abbrechen
 - WASD: Kamera bewegen
@@ -15,6 +16,8 @@ Steuerung:
 - F5: Speichern
 - F9: Laden
 - T: Tutorial überspringen
+- S: Statistiken anzeigen
+- A: Achievements anzeigen
 """
 
 from ursina import Ursina, camera, color, mouse, held_keys, Vec3, time
@@ -34,6 +37,8 @@ from game.population import PopulationManager
 from game.tutorial import TutorialManager
 from game.sound_manager import get_sound_manager
 from game.save_system import SaveSystem, create_game_state, restore_game_state
+from game.achievement_manager import AchievementManager
+from game.statistics_manager import StatisticsManager
 
 
 class VillageValleyGame:
@@ -55,15 +60,16 @@ class VillageValleyGame:
         self.sound_manager = get_sound_manager()
         self.save_system = SaveSystem()
 
+        # NEUE Systeme (v0.3)
+        self.achievement_manager = AchievementManager()
+        self.statistics = StatisticsManager()
+
         # UI (mit Tutorial-Manager)
         self.ui = GameUI(self.resource_manager, self.tutorial_manager)
 
         # Bauen-System
         self.preview_building = None
         self.buildings = []
-
-        # Achievements
-        self.achievements_unlocked = []
 
         # Kamera Setup
         self.setup_camera()
@@ -72,7 +78,7 @@ class VillageValleyGame:
         self.tutorial_manager.start()
 
         # Startmeldung
-        self.ui.show_info("Willkommen bei Village Valley v0.2!", 5.0)
+        self.ui.show_info("Willkommen bei Village Valley v0.3!", 5.0)
 
         # Musik starten
         self.sound_manager.play_music()
@@ -89,6 +95,9 @@ class VillageValleyGame:
 
             # Game-Time
             self.game_time += dt
+
+            # Statistik: Spielzeit
+            self.statistics.add_playtime(dt)
 
             # Kamera-Steuerung
             self.handle_camera()
@@ -111,6 +120,16 @@ class VillageValleyGame:
             # Zufriedenheits-Boni von Gebäuden
             self.update_happiness_bonuses()
 
+            # Achievement-Check (jede Sekunde)
+            if int(self.game_time) != int(self.game_time - dt):
+                self.check_achievements()
+
+            # Peak-Statistiken aktualisieren
+            self.statistics.update_peaks(
+                self.population_manager.get_population_count(),
+                self.resource_manager.get("happiness")
+            )
+
             # Autosave
             self.autosave_timer += dt
             if self.autosave_timer >= AUTO_SAVE_INTERVAL:
@@ -121,6 +140,9 @@ class VillageValleyGame:
         """Verarbeitet Kamera-Bewegung"""
         if self.ui.save_menu and self.ui.save_menu.visible:
             return  # Keine Kamera-Bewegung im Menü
+
+        if self.ui.statistics_screen.visible or self.ui.achievements_screen.visible:
+            return  # Keine Kamera-Bewegung in Screens
 
         camera_speed = 10 * time.dt
 
@@ -151,10 +173,30 @@ class VillageValleyGame:
             self.ui.toggle_build_menu()
             held_keys['b'] = False
 
+        # Statistiken
+        if held_keys['s']:
+            if not self.ui.statistics_screen.visible:
+                self.ui.show_statistics()
+            else:
+                self.ui.statistics_screen.hide()
+            held_keys['s'] = False
+
+        # Achievements
+        if held_keys['a']:
+            if not self.ui.achievements_screen.visible:
+                self.ui.show_achievements()
+            else:
+                self.ui.achievements_screen.hide()
+            held_keys['a'] = False
+
         # Escape - Mehrere Funktionen
         if held_keys['escape']:
             if self.ui.save_menu and self.ui.save_menu.visible:
                 self.ui.hide_save_menu()
+            elif self.ui.statistics_screen.visible:
+                self.ui.statistics_screen.hide()
+            elif self.ui.achievements_screen.visible:
+                self.ui.achievements_screen.hide()
             elif self.ui.selected_building_type:
                 self.cancel_building()
             elif self.ui.build_menu.visible:
@@ -194,6 +236,11 @@ class VillageValleyGame:
         # Bauen-Modus
         if self.ui.selected_building_type:
             self.handle_building_placement()
+
+        # Upgrade-Modus (Rechtsklick auf Gebäude)
+        if mouse.right and mouse.hovered_entity:
+            self.handle_building_upgrade(mouse.hovered_entity)
+            mouse.right = False
 
     def handle_building_placement(self):
         """Verarbeitet das Platzieren von Gebäuden"""
@@ -248,6 +295,10 @@ class VillageValleyGame:
         # Bezahle Kosten
         self.resource_manager.pay_cost(building_data["cost"])
 
+        # Statistik: Münzen ausgegeben
+        if "coins" in building_data["cost"]:
+            self.statistics.track_coins_spent(building_data["cost"]["coins"])
+
         # Erstelle Gebäude
         world_pos = self.grid.grid_to_world(grid_pos[0], grid_pos[1])
         building = create_building(building_type, grid_pos, world_pos)
@@ -265,6 +316,9 @@ class VillageValleyGame:
         if population > 0:
             self.population_manager.add_citizen(population)
 
+        # Statistik: Gebäude gebaut
+        self.statistics.track_building_built(building_type)
+
         self.ui.show_info(f"{building_data['name']} gebaut!", 2.0)
         self.sound_manager.on_building_placed()
 
@@ -278,6 +332,48 @@ class VillageValleyGame:
             step = self.tutorial_manager.get_current_step()
             if step and self.tutorial_manager.check_condition(self):
                 self.tutorial_manager.advance()
+
+    def handle_building_upgrade(self, entity):
+        """Verarbeitet das Upgraden eines Gebäudes"""
+        # Prüfe ob es ein Gebäude ist
+        if not hasattr(entity, 'building_type'):
+            return
+
+        building = entity
+
+        # Kann es upgraded werden?
+        if not building.can_upgrade():
+            if building.level >= 3:
+                self.ui.show_info("Gebäude ist bereits auf maximaler Stufe!", 2.0)
+            else:
+                self.ui.show_info("Dieses Gebäude kann nicht upgraded werden!", 2.0)
+            self.sound_manager.on_error()
+            return
+
+        # Kosten anzeigen
+        upgrade_cost = building.get_upgrade_cost()
+        cost_str = ", ".join([f"{v} {k.upper()}" for k, v in upgrade_cost.items()])
+
+        # Kann bezahlt werden?
+        if not self.resource_manager.can_afford(upgrade_cost):
+            self.ui.show_info(f"Nicht genug für Upgrade! Kosten: {cost_str}", 3.0)
+            self.sound_manager.on_error()
+            return
+
+        # Führe Upgrade durch
+        success = building.upgrade(self.resource_manager)
+
+        if success:
+            # Statistik
+            self.statistics.track_building_upgraded(building.building_type)
+            if "coins" in upgrade_cost:
+                self.statistics.track_coins_spent(upgrade_cost["coins"])
+
+            self.ui.show_info(f"{building.building_data['name']} auf Level {building.level} upgraded!", 3.0)
+            self.sound_manager.on_building_upgraded()
+        else:
+            self.ui.show_info("Upgrade fehlgeschlagen!", 2.0)
+            self.sound_manager.on_error()
 
     def cancel_building(self):
         """Bricht den Baumodus ab"""
@@ -340,10 +436,25 @@ class VillageValleyGame:
                         building.position
                     )
 
+    def check_achievements(self):
+        """Prüft Achievements und zeigt Benachrichtigungen"""
+        newly_unlocked = self.achievement_manager.check_achievements(self)
+
+        for achievement_id in newly_unlocked:
+            # Zeige Benachrichtigung
+            self.ui.show_achievement_notification(achievement_id)
+            # Spiele Sound
+            self.sound_manager.on_achievement()
+
     def save_game(self, slot: str = "manual"):
         """Speichert das Spiel"""
         try:
             game_state = create_game_state(self)
+
+            # Füge neue Daten hinzu
+            game_state["achievements"] = self.achievement_manager.save_state()
+            game_state["statistics"] = self.statistics.save_state()
+
             success = self.save_system.save_game(game_state, slot)
 
             if success:
@@ -354,6 +465,8 @@ class VillageValleyGame:
                 self.sound_manager.on_error()
         except Exception as e:
             print(f"[Game] Fehler beim Speichern: {e}")
+            import traceback
+            traceback.print_exc()
             self.ui.show_info("Fehler beim Speichern!", 2.0)
             self.sound_manager.on_error()
 
@@ -364,6 +477,13 @@ class VillageValleyGame:
 
             if game_state:
                 success = restore_game_state(self, game_state)
+
+                # Lade neue Daten
+                if "achievements" in game_state:
+                    self.achievement_manager.load_state(game_state["achievements"])
+                if "statistics" in game_state:
+                    self.statistics.load_state(game_state["statistics"])
+
                 if success:
                     self.ui.show_info("Spiel geladen!", 2.0)
                     self.sound_manager.play_sound("achievement")
